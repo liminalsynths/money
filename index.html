@@ -455,7 +455,7 @@ function storeNote(){$('#store').textContent=mode==='db'?'紀錄同步到你的 
 
 /* ---------- views ---------- */
 let lastTab='overview',view='overview',fType='all',sType='out',sMonth=ym(new Date());
-function go(v){if(!document.getElementById(v)||!document.getElementById(v).classList.contains('view'))v='overview';view=v;if(v!=='prefs')lastTab=v;$$('.view').forEach(e=>e.classList.toggle('on',e.id===v));$$('.tabs button').forEach(b=>b.classList.toggle('on',b.dataset.go===lastTab));placePill();try{if(location.hash.slice(1)!==v)history.replaceState(null,'','#'+v)}catch(e){};window.scrollTo(0,0)}
+function go(v){if(!document.getElementById(v)||!document.getElementById(v).classList.contains('view'))v='overview';view=v;if(v!=='prefs')lastTab=v;document.getElementById(v).querySelector('.nav').classList.remove('on');$$('.view').forEach(e=>e.classList.toggle('on',e.id===v));$$('.tabs button').forEach(b=>b.classList.toggle('on',b.dataset.go===lastTab));placePill();try{if(location.hash.slice(1)!==v)history.replaceState(null,'','#'+v)}catch(e){};window.scrollTo(0,0)}
 const DEL='<button class="del" tabindex="-1" aria-label="刪除"><span><svg viewBox="0 0 24 24"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v6M14 11v6"/></svg></span></button>';
 const ico=c=>`<span class="ic" style="background:${c.c}">${I(c.p)}</span>`;
 function rowHTML(t,sub){
@@ -708,7 +708,7 @@ window.addEventListener('pointerup',e=>{if(gy===null)return;const d=e.clientY-gy
 function placePill(){const b=$('.tabs button.on'),p=$('#pill');if(!b)return;p.style.left=b.offsetLeft+'px';p.style.width=b.offsetWidth+'px'}
 const pillRO=new ResizeObserver(placePill);pillRO.observe($('#tabs'));
 /* collapsing large titles */
-const navIO=new IntersectionObserver(es=>es.forEach(x=>x.target.previousElementSibling.classList.toggle('on',!x.isIntersecting)),{rootMargin:'-60px 0px 0px 0px'});
+const navIO=new IntersectionObserver(es=>es.forEach(x=>{if(!x.target.closest('.view').classList.contains('on')||!x.rootBounds)return;x.target.previousElementSibling.classList.toggle('on',!x.isIntersecting&&x.boundingClientRect.top<x.rootBounds.top)}),{rootMargin:'-60px 0px 0px 0px'});
 $$('.lt').forEach(h=>navIO.observe(h));
 window.addEventListener('hashchange',()=>go(location.hash.slice(1)));
 /* a page left open past midnight still books what fell due */
