@@ -103,6 +103,20 @@ h1 small{display:block;font-size:15px;font-weight:400;color:var(--ink2);letter-s
 .cell input,.cell select{border:0;background:none;text-align:right;font-size:17px;color:var(--ink2);outline:none;max-width:60%}
 .cell button{color:var(--blue);min-height:44px;font-size:17px}
 .cell button.red{color:var(--red)}
+.cell[hidden]{display:none}
+.alert .card,#noClr,#bkNo{background:var(--glass);-webkit-backdrop-filter:blur(24px) saturate(190%);backdrop-filter:blur(24px) saturate(190%)}
+#bk .card{text-align:left}
+#bk p{text-align:center}
+#bkText{display:block;width:calc(100% - 32px);height:132px;margin:14px 16px 8px;padding:12px 14px;border:0;border-radius:18px;background:var(--fill);color:var(--ink);font:16px/1.4 ui-monospace,Menlo,monospace;resize:none;outline:none}
+#bkText:focus-visible{outline:3px solid color-mix(in srgb,var(--blue) 55%,transparent)}
+.bkrow{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:0 16px 10px;font-size:15px;color:var(--ink2);min-height:44px}
+.bkrow[hidden]{display:none}
+.filebtn{color:var(--blue);cursor:pointer;min-height:44px;display:flex;align-items:center;white-space:nowrap}
+#bkInfo{text-align:right}
+#bkInfo.bad{color:var(--red)}
+.alert .card #bkGo{color:var(--blue);font-weight:600;border-top:.5px solid var(--sep);border-radius:0}
+.alert .card #bkGo:disabled{color:var(--ink3);cursor:default}
+#bkNo{font-weight:600;color:var(--blue)}
 .foot{font-size:13px;color:var(--ink2);margin:8px 16px 0}
 .empty{text-align:center;color:var(--ink2);padding:48px 16px}
 .empty svg{width:48px;height:48px;opacity:.4;margin-bottom:8px}
@@ -190,6 +204,7 @@ body.carded .dock{opacity:0;transform:translateY(24px);pointer-events:none}
 .alert .card button{color:var(--red);background:none}
 .toast{position:fixed;left:50%;bottom:calc(88px + env(safe-area-inset-bottom));z-index:40;transform:translate(-50%,30px);opacity:0;pointer-events:none;transition:.35s cubic-bezier(.32,.72,0,1);background:var(--glass);-webkit-backdrop-filter:blur(24px) saturate(190%);backdrop-filter:blur(24px) saturate(190%);box-shadow:inset 0 1px 0 light-dark(rgba(255,255,255,.95),rgba(255,255,255,.16)),inset 0 0 0 .5px light-dark(rgba(0,0,0,.07),rgba(255,255,255,.1)),0 10px 30px light-dark(rgba(0,0,0,.13),rgba(0,0,0,.5));color:var(--ink);border-radius:999px;padding:0 6px 0 20px;min-height:48px;display:flex;align-items:center;gap:8px;font-size:15px;white-space:nowrap}
 .toast.on{opacity:1;transform:translate(-50%,0);pointer-events:auto}
+body:has(.alert.on) .toast{bottom:auto;top:calc(env(safe-area-inset-top,0px) + 12px)}
 .toast button{color:var(--blue);font-weight:600;min-height:44px;padding:0 12px}
 @media(max-height:740px){.disp .num{font-size:44px}.cats .ic{width:36px;height:36px}.cats .ic svg{width:19px;height:19px}.sh{min-height:56px}.fl,.bf{height:42px;min-height:42px}.keys{gap:6px;padding-top:10px}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
@@ -262,6 +277,13 @@ body.carded .dock{opacity:0;transform:translateY(24px);pointer-events:none}
     <label class="cell"><span>每月預算</span><input id="budget" type="number" inputmode="numeric" min="0" step="100"></label>
     <label class="cell"><span>貨幣符號</span><select id="cur"><option>NT$</option><option>$</option><option>HK$</option><option>¥</option><option>€</option><option>£</option><option>₩</option></select></label>
   </div>
+  <div class="sec"><span>備份</span><span id="bkLast"></span></div>
+  <div class="card">
+    <div class="cell"><span>拷貝備份文字</span><button id="bkCopy">拷貝</button></div>
+    <div class="cell" id="bkShareRow" hidden><span>儲存備份檔</span><button id="bkShare">分享</button></div>
+    <div class="cell"><span>還原備份</span><button id="bkRestore">還原</button></div>
+  </div>
+  <p class="foot">把備份文字貼到「備忘錄」存著。刪掉 App、換手機或資料不見時，按「還原」貼回來就好。</p>
   <div class="sec"><span>資料</span></div>
   <div class="card">
     <div class="cell"><span>匯出 CSV</span><button id="copyCsv">拷貝</button></div>
@@ -293,6 +315,7 @@ body.carded .dock{opacity:0;transform:translateY(24px);pointer-events:none}
 </div>
 
 <div class="alert" id="alert"><div class="card"><p>確定要清除全部紀錄和固定項目？此動作無法復原。</p><button id="okClr">清除全部</button></div><button id="noClr" style="font-weight:600">取消</button></div>
+<div class="alert" id="bk" role="dialog" aria-modal="true" aria-labelledby="bkTitle"><div class="card"><p id="bkTitle">貼上備份文字</p><textarea id="bkText" spellcheck="false" autocomplete="off" aria-labelledby="bkTitle"></textarea><div class="bkrow" id="bkRow"><label class="filebtn">或選擇備份檔<input type="file" id="bkFile" accept=".json,.txt,application/json,text/plain" hidden></label><span id="bkInfo"></span></div><button id="bkGo" disabled>取代目前資料並還原</button></div><button id="bkNo">取消</button></div>
 <div class="toast" id="toast" role="status"><span id="tMsg"></span><button id="tBtn" hidden>復原</button></div>
 
 <script>
@@ -557,6 +580,7 @@ function renderStats(){
   $('#trend').innerHTML=ms.map(x=>`<div class="bc${x.m===sMonth?' now':''}"><span class="v num">${x.v?NF.format(Math.round(x.v/100)/10)+'k':''}</span><div class="t"><i style="height:${Math.max(2,x.v/mx*100)}%"></i></div><span class="d">${Number(x.m.slice(5))}月</span></div>`).join('');
 }
 function renderPrefs(){
+  const bk=S.cfg.bk;$('#bkLast').textContent=bk?'上次備份 '+(pd(bk).getMonth()+1)+'/'+pd(bk).getDate():'還沒備份過';
   if(document.activeElement!==$('#budget'))$('#budget').value=S.cfg.budget||'';
   $('#cur').value=S.cfg.cur;$('#clrLbl').textContent=S.demo?'清除範例資料':'清除全部資料';storeNote();
 }
@@ -678,21 +702,77 @@ $('#mPrev').onclick=()=>{sMonth=addM(sMonth,-1);renderStats()};
 $('#mNext').onclick=()=>{if(sMonth<ym(new Date())){sMonth=addM(sMonth,1);renderStats()}};
 $('#q').addEventListener('input',renderList);
 $('#back').onclick=()=>go(lastTab);
-$('#saveBtn').onclick=commit;$('#cancel').onclick=closeSheet;$('#scrim').onclick=closeSheet;
+$('#saveBtn').onclick=commit;$('#cancel').onclick=closeSheet;$('#scrim').onclick=()=>{if($('#bk').classList.contains('on'))closeBk();else if(!$('#alert').classList.contains('on'))closeSheet()};
 $('#rmBtn').onclick=()=>{const rule=E.isRule&&E.edit,id=rule?E.rid:E.id;closeSheet();rule?removeRule(id):remove(id)};
-$('#tBtn').onclick=()=>{if(!undo)return;if(undo.tx){S.tx.push(undo.tx);save([undo.tx.date.slice(0,7)])}else if(undo.rule){S.rec.push(undo.rule);save([],false,true)}undo=null;render();toast('已復原')};
+$('#tBtn').onclick=()=>{if(!undo)return;if(undo.state){const p=undo.state,ms=new Set([...S.tx,...p.tx].map(t=>t.date.slice(0,7)));S={tx:p.tx,rec:p.rec,cfg:p.cfg,demo:false};save([...ms],true,true);undo=null;render();toast('已復原');return}if(undo.tx){S.tx.push(undo.tx);save([undo.tx.date.slice(0,7)])}else if(undo.rule){S.rec.push(undo.rule);save([],false,true)}undo=null;render();toast('已復原')};
 $('#budget').addEventListener('change',e=>{const v=Math.max(0,Math.round(Number(e.target.value)||0));S.cfg.budget=v;save([],true);render()});
 $('#cur').addEventListener('change',e=>{S.cfg.cur=e.target.value;save([],true);render()});
 $('#clrAll').onclick=()=>{if(S.demo){clearDemo();save([],true,true);render();return}$('#alert').classList.add('on');$('#scrim').classList.add('on')};
 $('#noClr').onclick=()=>{$('#alert').classList.remove('on');$('#scrim').classList.remove('on')};
 $('#okClr').onclick=()=>{const ms=[...new Set(S.tx.map(t=>t.date.slice(0,7)))];S.tx=[];S.rec=[];save(ms,false,true);$('#noClr').onclick();render();toast('已清除')};
+/* ---------- backup / restore ---------- */
+const backupText=()=>JSON.stringify({app:'ledger',v:1,at:new Date().toISOString(),tx:S.tx,rec:S.rec,cfg:{budget:S.cfg.budget,cur:S.cfg.cur}});
+const stamp=()=>{S.cfg.bk=today();save([],true);renderPrefs()};
+const isDate=v=>typeof v==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(v);
+function parseBackup(text){
+  let o;try{o=JSON.parse(String(text).trim())}catch(e){return null}
+  if(!o||o.app!=='ledger'||!Array.isArray(o.tx))return null;
+  const tx=o.tx.filter(t=>t&&typeof t.id==='string'&&isDate(t.date)&&typeof t.amt==='number'&&t.amt>0&&(t.type==='in'||t.type==='out')).map(t=>({id:t.id,type:t.type,cat:String(t.cat||''),amt:t.amt,note:String(t.note||'').slice(0,40),date:t.date,ts:Number(t.ts)||0,...(t.rid?{rid:String(t.rid)}:{})}));
+  const rec=(Array.isArray(o.rec)?o.rec:[]).filter(r=>r&&typeof r.id==='string'&&isDate(r.start)&&FQ[r.freq]&&typeof r.amt==='number'&&r.amt>0&&(r.type==='in'||r.type==='out')).map(r=>({id:r.id,name:String(r.name||'').slice(0,40),type:r.type,cat:String(r.cat||''),amt:r.amt,freq:r.freq,count:Number(r.count)||0,start:r.start,on:r.on!==false,last:isDate(r.last)?r.last:addD(today(),-1)}));
+  const c=o.cfg||{};
+  return {tx,rec,cfg:{budget:Math.max(0,Number(c.budget)||0),cur:typeof c.cur==='string'&&c.cur.length<5?c.cur:'NT$'},at:typeof o.at==='string'?o.at:''};
+}
+let bkData=null,bkExport=false;
+function openBk(exportText){
+  const ex=exportText!=null;bkData=null;bkExport=ex;
+  $('#bkTitle').textContent=ex?'瀏覽器不允許自動拷貝。請長按下方文字，全選後拷貝，貼到備忘錄。':'把備份文字貼在下面，或選擇備份檔';
+  $('#bkText').value=ex?exportText:'';$('#bkText').readOnly=ex;
+  $('#bkRow').hidden=ex;$('#bkGo').hidden=ex;$('#bkGo').disabled=true;$('#bkInfo').textContent='';$('#bkInfo').className='';
+  $('#bkNo').textContent=ex?'完成':'取消';
+  $('#bk').classList.add('on');$('#scrim').classList.add('on');
+  if(ex)setTimeout(()=>{$('#bkText').focus();$('#bkText').select()},300);
+}
+function closeBk(){$('#bk').classList.remove('on');$('#scrim').classList.remove('on');bkData=null;if(bkExport){bkExport=false;stamp()}}
+function checkBk(){
+  const t=$('#bkText').value;bkData=t.trim()?parseBackup(t):null;
+  const i=$('#bkInfo');
+  if(!t.trim()){i.textContent='';i.className='';$('#bkGo').disabled=true;return}
+  if(!bkData){i.textContent='這不是記帳的備份';i.className='bad';$('#bkGo').disabled=true;return}
+  const d=bkData.at?new Date(bkData.at):null;
+  i.textContent=`${bkData.tx.length} 筆紀錄 · ${bkData.rec.length} 個固定項目`+(d&&!isNaN(d)?` · ${d.getMonth()+1}/${d.getDate()} 備份`:'');i.className='';
+  $('#bkGo').disabled=false;
+}
+$('#bkCopy').onclick=async()=>{
+  if(S.demo){toast('目前是範例資料，還沒有你的帳可以備份');return}
+  const t=backupText();
+  try{await navigator.clipboard.writeText(t);stamp();toast(`已拷貝 ${S.tx.length} 筆，請貼到備忘錄`)}catch(e){openBk(t)}
+};
+let topLevel=false;try{topLevel=window.top===window.self}catch(e){}
+const bkFile=()=>new File([backupText()],`記帳備份-${today()}.json`,{type:'application/json'});
+try{if(topLevel&&navigator.canShare&&navigator.canShare({files:[bkFile()]}))$('#bkShareRow').hidden=false}catch(e){}
+$('#bkShare').onclick=async()=>{
+  if(S.demo){toast('目前是範例資料，還沒有你的帳可以備份');return}
+  try{await navigator.share({files:[bkFile()],title:'記帳備份'});stamp();toast('已儲存備份檔')}catch(e){if(e&&e.name!=='AbortError')toast('無法分享，請改用「拷貝備份文字」')}
+};
+$('#bkRestore').onclick=()=>openBk();
+$('#bkText').addEventListener('input',checkBk);
+$('#bkFile').addEventListener('change',async e=>{const f=e.target.files&&e.target.files[0];e.target.value='';if(!f)return;if(f.size>5e6){$('#bkInfo').textContent='檔案太大，不是記帳的備份';$('#bkInfo').className='bad';return}$('#bkText').value=await f.text();checkBk()});
+$('#bkNo').onclick=closeBk;
+$('#bkGo').onclick=()=>{
+  if(!bkData)return;const d=bkData,prev={tx:S.tx,rec:S.rec,cfg:{...S.cfg},demo:S.demo};
+  const months=new Set([...S.tx,...d.tx].map(t=>t.date.slice(0,7)));
+  S={tx:d.tx,rec:d.rec,cfg:{...S.cfg,budget:d.cfg.budget,cur:d.cfg.cur,_s:1},demo:false};
+  save([...months],true,true);runRules();closeBk();render();
+  if(prev.demo){undo=null;toast(`已還原 ${d.tx.length} 筆`)}else{undo={state:prev};toast(`已還原 ${d.tx.length} 筆`,true)}
+};
+
 $('#copyCsv').onclick=async()=>{
   const q=v=>/[",\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v;
   const csv=['日期,類型,分類,金額,備註,固定',...sorted(S.tx).map(t=>[t.date,t.type==='in'?'收入':'支出',catOf(t).n,t.amt,q(t.note||''),t.rid?'是':''].join(','))].join('\n');
   try{await navigator.clipboard.writeText(csv);toast(`已拷貝 ${S.tx.length} 筆`)}catch(e){toast('瀏覽器不允許拷貝')}
 };
 document.addEventListener('keydown',e=>{
-  if(e.key==='Escape'){if($('#alert').classList.contains('on'))$('#noClr').onclick();else if(E)closeSheet();return}
+  if(e.key==='Escape'){if($('#bk').classList.contains('on'))closeBk();else if($('#alert').classList.contains('on'))$('#noClr').onclick();else if(E)closeSheet();return}
   const tag=document.activeElement.tagName;
   if(!E){if(e.key==='n'&&!/INPUT|SELECT|TEXTAREA/.test(tag)){e.preventDefault();view==='recurring'?openSheet(null,true):openSheet()}return}
   if(/INPUT|SELECT/.test(tag)){if(e.key==='Enter'&&tag==='INPUT'&&document.activeElement.type!=='checkbox'){e.preventDefault();commit()}return}
