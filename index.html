@@ -28,7 +28,7 @@ button,input,select{font:inherit;color:inherit}
 button{background:none;border:0;padding:0;cursor:pointer}
 button:focus-visible,input:focus-visible,select:focus-visible,[tabindex]:focus-visible{outline:3px solid color-mix(in srgb,var(--blue) 55%,transparent);outline-offset:2px;border-radius:10px}
 .num{font-family:ui-rounded,"SF Pro Rounded",-apple-system,system-ui,sans-serif;font-variant-numeric:tabular-nums;white-space:nowrap}
-.app{max-width:560px;margin:0 auto;padding:0 max(16px,env(safe-area-inset-left)) calc(118px + env(safe-area-inset-bottom))}
+.app{background:var(--bg);transition:transform .5s cubic-bezier(.32,.72,0,1),border-radius .5s,filter .5s;max-width:560px;margin:0 auto;padding:0 max(16px,env(safe-area-inset-left)) calc(118px + env(safe-area-inset-bottom))}
 .view{display:none}.view.on{display:block}
 .nav{position:sticky;top:0;z-index:5;isolation:isolate;margin:0 -16px;padding:calc(8px + env(safe-area-inset-top)) 16px 8px;display:grid;grid-template-columns:1fr auto 1fr;align-items:center;min-height:52px}
 .nav::before{content:"";position:absolute;inset:0 0 -28px;z-index:-1;opacity:0;transition:opacity .3s;background:linear-gradient(var(--bg) 30%,color-mix(in srgb,var(--bg) 0%,transparent));-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);-webkit-mask-image:linear-gradient(#000 50%,transparent);mask-image:linear-gradient(#000 50%,transparent)}
@@ -122,24 +122,33 @@ h1 small{display:block;font-size:15px;font-weight:400;color:var(--ink2);letter-s
 .fab svg{width:28px;height:28px;fill:none;stroke:currentColor;stroke-width:2.6;stroke-linecap:round}
 .scrim{position:fixed;inset:0;z-index:20;background:rgba(0,0,0,.36);opacity:0;pointer-events:none;transition:opacity .4s}
 .scrim.on{opacity:1;pointer-events:auto}
-.sheet{position:fixed;left:8px;right:8px;bottom:calc(8px + env(safe-area-inset-bottom));z-index:21;max-width:544px;margin:0 auto;max-height:calc(100% - 24px);overflow:auto;background:light-dark(rgba(246,246,250,.9),rgba(30,30,32,.88));-webkit-backdrop-filter:blur(24px) saturate(190%);backdrop-filter:blur(24px) saturate(190%);border-radius:36px;transform:translateY(110%);transition:transform .5s cubic-bezier(.32,.72,0,1);padding:0 16px 16px;box-shadow:inset 0 1px 0 light-dark(rgba(255,255,255,.95),rgba(255,255,255,.16)),inset 0 0 0 .5px light-dark(rgba(0,0,0,.07),rgba(255,255,255,.1)),0 20px 60px light-dark(rgba(0,0,0,.13),rgba(0,0,0,.5))}
-.sheet:not(.on),.alert:not(.on){visibility:hidden;transition:transform .5s cubic-bezier(.32,.72,0,1),visibility 0s .5s}
+body.carded{background:#000}
+body.carded .app{transform:scale(.93);border-radius:28px;overflow:clip;filter:brightness(.85)}
+.dock{transition:opacity .3s,transform .5s cubic-bezier(.32,.72,0,1);touch-action:none}
+body.carded .dock{opacity:0;transform:translateY(24px);pointer-events:none}
+.app.live,.dock.live,.scrim.live{transition:none}
+.sheet{position:fixed;left:0;right:0;top:calc(env(safe-area-inset-top,0px) + 10px);bottom:0;z-index:21;max-width:560px;margin:0 auto;display:flex;flex-direction:column;overflow:auto;overscroll-behavior:contain;background:light-dark(rgba(246,246,250,.9),rgba(30,30,32,.88));-webkit-backdrop-filter:blur(24px) saturate(190%);backdrop-filter:blur(24px) saturate(190%);border-radius:38px 38px 0 0;transform:translateY(110%);transition:transform .5s cubic-bezier(.32,.72,0,1);padding:0 16px calc(14px + env(safe-area-inset-bottom));box-shadow:inset 0 1px 0 light-dark(rgba(255,255,255,.95),rgba(255,255,255,.16)),inset 0 0 0 .5px light-dark(rgba(0,0,0,.07),rgba(255,255,255,.1)),0 20px 60px light-dark(rgba(0,0,0,.13),rgba(0,0,0,.5))}
+.sheet:not(.on):not(.drag),.alert:not(.on){visibility:hidden;transition:transform .5s cubic-bezier(.32,.72,0,1),visibility 0s .5s}
+.sheet.drag{transition:none}
+.sheet>*{flex:none}
 .sheet.on{transform:none}
 .sheet:focus{outline:none}
-.grab{width:36px;height:5px;border-radius:3px;background:var(--ink3);margin:6px auto 0}
+.grab{width:38px;height:5px;border-radius:3px;background:var(--ink3);margin:7px auto 0}
 .sh{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;min-height:68px;touch-action:none}
 .sh b{font-weight:600}
-.sh button{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;justify-self:start;background:var(--fill);color:var(--ink);transition:transform .2s,background .2s}
-.sh button:last-child{justify-self:end;background:var(--blue);color:#fff;box-shadow:inset 0 1px 0 rgba(255,255,255,.4)}
-.sh button:last-child:disabled{background:var(--fill);color:var(--ink3);box-shadow:none;cursor:default}
-.sh button:active{transform:scale(.9)}
+.sh>button{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;justify-self:start;background:var(--fill);color:var(--ink);transition:transform .2s,background .2s}
+.sh>button:last-child{justify-self:end;background:var(--blue);color:#fff;box-shadow:inset 0 1px 0 rgba(255,255,255,.4)}
+.sh>button:last-child:disabled{background:var(--fill);color:var(--ink3);box-shadow:none;cursor:default}
+.sh>button:active{transform:scale(.9)}
 .sh svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
-.disp{text-align:center;padding:6px 0 2px}
-.disp .num{font-size:clamp(44px,14vw,60px);font-weight:600;letter-spacing:-.03em;line-height:1.1}
+.disp{text-align:center;padding:clamp(2px,1.4vh,14px) 0 clamp(2px,1.2vh,12px)}
+.disp #shT{display:block;font-size:13px;font-weight:500;color:var(--ink2)}
+.sh .seg{margin:0;width:200px;grid-column:2}
+.disp .num{font-size:clamp(48px,16vw,68px);font-weight:600;letter-spacing:-.03em;line-height:1.1}
 .disp .num.in{color:var(--green)}.disp .num.zero{color:var(--ink3)}
-.cats{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px 4px;margin:12px 0 4px}
+.cats{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px 2px;margin:6px 0 2px}
 .cats button{display:grid;justify-items:center;gap:4px;font-size:13px;color:var(--ink2);padding:4px 0;border-radius:12px}
-.cats .ic{width:44px;height:44px;border-radius:50%;transition:transform .2s,box-shadow .2s}
+.cats .ic{width:40px;height:40px;border-radius:50%;transition:transform .2s,box-shadow .2s}
 .cats .ic svg{width:22px;height:22px}
 .cats button.on{color:var(--ink);font-weight:600}
 .cats button.on .ic{box-shadow:0 0 0 3px var(--bg),0 0 0 5px var(--sel)}
@@ -158,7 +167,7 @@ h1 small{display:block;font-size:15px;font-weight:400;color:var(--ink2);letter-s
 .switch:checked{background:#34c759}.switch:checked::before{transform:translateX(20px)}
 .hint{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:6px;padding-left:16px;font-size:15px;color:var(--ink2)}
 .hint button{color:var(--blue);min-height:44px;padding:0 12px;white-space:nowrap}
-.keys{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:12px}
+.keys{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:auto;padding-top:14px}
 .rmrow{display:flex;gap:8px;margin-top:12px}.rmrow .rm{flex:1;margin:0}.rm.blue{color:var(--blue)}
 .r{text-align:right}.r small{display:block;font-size:13px;color:var(--ink2);white-space:nowrap}
 .row.off .sw>*{opacity:.45}
@@ -168,7 +177,7 @@ h1 small{display:block;font-size:15px;font-weight:400;color:var(--ink2);letter-s
 .lg span{display:inline-flex;align-items:center;gap:6px;white-space:nowrap}.lg i{width:8px;height:8px;border-radius:50%}
 .fxv{padding:14px 16px 16px;position:relative}.fxv::before{content:"";position:absolute;top:0;left:16px;right:0;border-top:.5px solid var(--sep)}
 .sub2{font-size:15px;color:var(--ink2);margin-top:2px}
-.keys button{height:56px;border-radius:999px;background:var(--key);font-size:26px;font-weight:400;font-family:ui-rounded,-apple-system,system-ui,sans-serif;transition:background .1s}
+.keys button{height:clamp(46px,6.6vh,60px);border-radius:999px;background:var(--key);font-size:26px;font-weight:400;font-family:ui-rounded,-apple-system,system-ui,sans-serif;transition:background .1s}
 .keys button:active{background:var(--fill);transform:scale(.96)}
 .keys svg{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linejoin:round;stroke-linecap:round;vertical-align:middle}
 .rm{width:100%;margin-top:12px;height:52px;border-radius:999px;background:var(--key);color:var(--red);font-size:17px}
@@ -182,6 +191,7 @@ h1 small{display:block;font-size:15px;font-weight:400;color:var(--ink2);letter-s
 .toast{position:fixed;left:50%;bottom:calc(88px + env(safe-area-inset-bottom));z-index:40;transform:translate(-50%,30px);opacity:0;pointer-events:none;transition:.35s cubic-bezier(.32,.72,0,1);background:var(--glass);-webkit-backdrop-filter:blur(24px) saturate(190%);backdrop-filter:blur(24px) saturate(190%);box-shadow:inset 0 1px 0 light-dark(rgba(255,255,255,.95),rgba(255,255,255,.16)),inset 0 0 0 .5px light-dark(rgba(0,0,0,.07),rgba(255,255,255,.1)),0 10px 30px light-dark(rgba(0,0,0,.13),rgba(0,0,0,.5));color:var(--ink);border-radius:999px;padding:0 6px 0 20px;min-height:48px;display:flex;align-items:center;gap:8px;font-size:15px;white-space:nowrap}
 .toast.on{opacity:1;transform:translate(-50%,0);pointer-events:auto}
 .toast button{color:var(--blue);font-weight:600;min-height:44px;padding:0 12px}
+@media(max-height:740px){.disp .num{font-size:44px}.cats .ic{width:36px;height:36px}.cats .ic svg{width:19px;height:19px}.sh{min-height:56px}.fl,.bf{height:42px;min-height:42px}.keys{gap:6px;padding-top:10px}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 </head>
@@ -270,9 +280,9 @@ h1 small{display:block;font-size:15px;font-weight:400;color:var(--ink2);letter-s
 
 <div class="scrim" id="scrim"></div>
 <div class="sheet" id="sheet" tabindex="-1" role="dialog" aria-modal="true" aria-labelledby="shT">
-  <div class="sh" id="shHead"><button id="cancel" aria-label="取消"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button><b id="shT">新增</b><button id="saveBtn" aria-label="儲存" disabled><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7"/></svg></button></div>
-  <div class="seg" id="eType" style="margin-top:0"><button data-t="out" class="on">支出</button><button data-t="in">收入</button></div>
-  <div class="disp"><div class="num zero" id="amt">0</div></div>
+  <div class="grab"></div>
+  <div class="sh" id="shHead"><button id="cancel" aria-label="取消"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button><div class="seg" id="eType"><button data-t="out" class="on">支出</button><button data-t="in">收入</button></div><button id="saveBtn" aria-label="儲存" disabled><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7"/></svg></button></div>
+  <div class="disp"><b id="shT">新增</b><div class="num zero" id="amt">0</div></div>
   <div class="cats" id="cats"></div>
   <div class="fields"><label class="fl"><span id="dCap">日期</span><input id="eDate" type="date"></label><label class="fl"><span id="nCap">備註</span><input id="eNote" type="text" placeholder="選填" maxlength="40" enterkeyhint="done"></label></div>
   <div class="fields" id="repRow"><label class="fl"><span>重複</span><select id="eFreq"><option value="none">不重複</option><option value="week">每週</option><option value="month">每月</option><option value="quarter">每 3 個月</option><option value="half">每 6 個月</option><option value="year">每年</option></select></label><label class="fl" id="cntWrap"><span>次數</span><select id="eCount"><option value="0">不限</option><option value="3">3 次</option><option value="6">6 次</option><option value="12">12 次</option><option value="24">24 次</option><option value="36">36 次</option><option value="60">60 次</option><option value="84">84 次</option></select></label></div>
@@ -555,7 +565,7 @@ function render(){renderOverview();renderRecurring();renderList();renderStats();
 /* ---------- entry sheet: one record, or a recurring rule ---------- */
 let E=null;
 function setCount(n){const sel=$('#eCount');if(![...sel.options].some(o=>o.value===String(n))){const o=document.createElement('option');o.value=String(n);o.textContent=n+' 次';sel.appendChild(o)}sel.value=String(n)}
-function openSheet(t,rule){
+function openSheet(t,rule,live){
   const td=today();
   if(rule){const r=rule===true?null:rule;
     E=r?{rid:r.id,isRule:true,edit:true,type:r.type,cat:r.cat,amtS:String(r.amt),note:r.name,date:r.start,freq:r.freq,count:r.count||0}
@@ -564,10 +574,11 @@ function openSheet(t,rule){
       :{id:null,rid:null,isRule:false,edit:false,type:'out',cat:'food',amtS:'0',note:'',date:td,freq:'none',count:0};
   E.bfTouched=false;
   $('#eDate').value=E.date;$('#eNote').value=E.note;$('#eFreq').value=E.freq;setCount(E.count);
-  drawSheet();$('#scrim').classList.add('on');$('#sheet').classList.add('on');$('#sheet').scrollTop=0;
-  setTimeout(()=>$('#sheet').focus({preventScroll:true}),60);
+  drawSheet();$('#sheet').scrollTop=0;if(live)return;showSheet();
 }
-function closeSheet(){$('#scrim').classList.remove('on');$('#sheet').classList.remove('on');$('#sheet').style.transform='';E=null}
+function fitTA(){const sh=$('#sheet');sh.style.touchAction=sh.scrollHeight<=sh.clientHeight+1?'none':''}
+function showSheet(){fitTA();$('.app').style.transformOrigin=`50% ${scrollY+innerHeight/2}px`;document.body.classList.add('carded');$('#scrim').classList.add('on');$('#sheet').classList.add('on');setTimeout(()=>$('#sheet').focus({preventScroll:true}),60)}
+function closeSheet(){document.body.classList.remove('carded');$('#scrim').classList.remove('on');$('#sheet').classList.remove('on');$('#sheet').style.transform='';E=null}
 function pastCount(){const d=$('#eDate').value,td=today();if(!d||d>=td)return 0;return occ({start:d,freq:E.freq,count:E.count},addD(d,-1),addD(td,-1)).length}
 function drawSheet(){
   const rule=E.freq!=='none',ruleEdit=E.isRule&&E.edit;
@@ -639,6 +650,7 @@ function toast(msg,canUndo){$('#tMsg').textContent=msg;$('#tBtn').hidden=!canUnd
 /* ---------- events ---------- */
 $('#keys').innerHTML=['1','2','3','4','5','6','7','8','9','.','0','del'].map(k=>`<button data-k="${k}" aria-label="${k==='del'?'刪除一位':k}">${k==='del'?'<svg viewBox="0 0 24 24"><path d="M9 5h11v14H9l-6-7zM12.5 9.5l5 5M17.5 9.5l-5 5"/></svg>':k}</button>`).join('');
 document.addEventListener('click',e=>{
+  if(cardDragged){cardDragged=false;return}
   const b=e.target.closest('button,.sw');if(!b)return;
   if(b.dataset.go)go(b.dataset.go);
   else if(b.hasAttribute('data-add'))view==='recurring'?openSheet(null,true):openSheet();
@@ -703,11 +715,39 @@ document.addEventListener('pointerup',e=>{
   if(dragging){const x=base0+e.clientX-sx;swiped=true;setTimeout(()=>swiped=false,60);if(x<-44){row.classList.add('open');sw.style.transform='translateX(-88px)'}else closeRow(row)}
   row=null;dragging=false;
 });
-/* drag sheet down to dismiss */
-let gy=null;
-$('#shHead').addEventListener('pointerdown',e=>{if(e.target.closest('button'))return;gy=e.clientY;$('#sheet').style.transition='none'});
-window.addEventListener('pointermove',e=>{if(gy===null)return;$('#sheet').style.transform=`translateY(${Math.max(0,e.clientY-gy)}px)`});
-window.addEventListener('pointerup',e=>{if(gy===null)return;const d=e.clientY-gy;gy=null;$('#sheet').style.transition='';if(d>110)closeSheet();else $('#sheet').style.transform=''});
+/* card gesture: drag up from the dock to pull the entry card out, drag the card down to put it away */
+let G=null,cardDragged=false;
+function track(off){ /* off: px the card sits below its open position */
+  const sh=$('#sheet'),H=sh.offsetHeight,p=Math.max(0,Math.min(1,1-off/H));
+  sh.style.transform=`translateY(${Math.max(0,off)}px)`;
+  $('#scrim').style.opacity=p;
+  const a=$('.app');a.style.transform=`scale(${1-.07*p})`;a.style.borderRadius=28*p+'px';a.style.filter=`brightness(${1-.15*p})`;
+  $('.dock').style.opacity=1-p;
+}
+function liveOn(on){['#sheet','.app','.dock','#scrim'].forEach(q=>{const el=$(q);el.classList.toggle(q==='#sheet'?'drag':'live',on);if(!on){el.style.transform='';el.style.opacity='';el.style.borderRadius='';el.style.filter=''}})}
+$('.dock').addEventListener('pointerdown',e=>{if(E||e.button>0)return;G={kind:'up',y:e.clientY,t:performance.now(),on:false}});
+$('#sheet').addEventListener('pointerdown',e=>{if(!E||e.button>0||e.target.closest('input,select,.fl,.bf'))return;G={kind:'down',y:e.clientY,t:performance.now(),on:false}});
+window.addEventListener('pointermove',e=>{
+  if(!G)return;const dy=e.clientY-G.y;
+  if(!G.on){
+    if(G.kind==='up'&&dy<-10){G.on=true;openSheet(null,view==='recurring'?true:undefined,true);fitTA();$('.app').style.transformOrigin=`50% ${scrollY+innerHeight/2}px`;liveOn(true);$('#scrim').classList.add('on')}
+    else if(G.kind==='down'&&dy>10&&$('#sheet').scrollTop<=0){G.on=true;liveOn(true)}
+    else if(Math.abs(dy)>10){G=null;return}
+    else return;
+  }
+  G.last=e.clientY;G.lt=performance.now();
+  track(G.kind==='up'?$('#sheet').offsetHeight+dy:dy);
+});
+function endDrag(e,cancel){
+  if(!G)return;const g=G;G=null;if(!g.on)return;
+  cardDragged=true;setTimeout(()=>cardDragged=false,350);
+  const dy=(e.clientY??g.last??g.y)-g.y,H=$('#sheet').offsetHeight,v=dy/Math.max(1,performance.now()-g.t);
+  liveOn(false);
+  if(g.kind==='up'){const open=!cancel&&(-dy>H*.22||v<-.45);if(open)showSheet();else closeSheet()}
+  else{const close=!cancel&&(dy>H*.25||v>.55);if(close)closeSheet()}
+}
+window.addEventListener('pointerup',e=>endDrag(e,false));
+window.addEventListener('pointercancel',e=>endDrag(e,true));
 /* liquid tab indicator */
 function placePill(){const b=$('.tabs button.on'),p=$('#pill');if(!b)return;p.style.left=b.offsetLeft+'px';p.style.width=b.offsetWidth+'px'}
 const pillRO=new ResizeObserver(placePill);pillRO.observe($('#tabs'));
