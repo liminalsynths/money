@@ -63,7 +63,12 @@ h1 small{display:block;font-size:15px;font-weight:400;color:var(--ink2);letter-s
 .bc{display:grid;grid-template-rows:auto 1fr auto;height:100%;text-align:center;gap:4px}
 .bc .v{font-size:13px;color:var(--ink2)}
 .bc .t{display:flex;align-items:flex-end}.bc .t i{display:block;width:100%;border-radius:6px;background:color-mix(in srgb,var(--blue) 38%,transparent);min-height:4px;transition:height .6s cubic-bezier(.32,.72,0,1)}
-.bc.now .t i{background:var(--blue)}.bc .d{font-size:13px;color:var(--ink2)}.bc.now .d{color:var(--blue);font-weight:600}
+.bc.now .t i{background:var(--blue)}
+#week .bc{cursor:pointer;border-radius:10px;transition:transform .15s}
+#week .bc:active{transform:scale(.92)}
+#week .bc:focus-visible{outline:3px solid color-mix(in srgb,var(--blue) 55%,transparent);outline-offset:2px}
+.card.hit{animation:hit 1.6s ease-out}
+@keyframes hit{0%,35%{box-shadow:0 0 0 3px color-mix(in srgb,var(--blue) 70%,transparent)}100%{box-shadow:0 0 0 3px transparent}}.bc .d{font-size:13px;color:var(--ink2)}.bc.now .d{color:var(--blue);font-weight:600}
 .row{position:relative;overflow:hidden}
 .row+.row .sw::before{content:"";position:absolute;top:0;left:62px;right:0;border-top:.5px solid var(--sep)}
 .sw{position:relative;z-index:1;background:var(--card);display:grid;grid-template-columns:34px minmax(0,1fr) auto;gap:12px;align-items:center;padding:10px 16px;min-height:60px;touch-action:pan-y;cursor:pointer;transition:transform .35s cubic-bezier(.32,.72,0,1)}
@@ -532,10 +537,10 @@ function renderOverview(){
   const net=inc-out;$('#pNet').textContent=(net<0?'−':'')+money(Math.abs(net));$('#pNet').style.color=net<0?'var(--red)':'';
   const up=upcoming(45).filter(x=>x.r.type==='out').slice(0,3);
   $('#upNext').innerHTML=up.length?up.map(upRow).join(''):'<div class="empty" style="padding:28px 16px">沒有即將扣款的項目。<br>到「固定」新增保險、訂閱、車貸或月票。</div>';
-  const days7=[...Array(7)].map((_,i)=>{const d=new Date(now.getFullYear(),now.getMonth(),now.getDate()-6+i),k=ymd(d);return{d,v:sum(S.tx.filter(t=>t.type==='out'&&t.date===k))}});
+  const days7=[...Array(7)].map((_,i)=>{const d=new Date(now.getFullYear(),now.getMonth(),now.getDate()-6+i),k=ymd(d);return{d,k,v:sum(S.tx.filter(t=>t.type==='out'&&t.date===k))}});
   const mx=Math.max(1,...days7.map(x=>x.v));
   $('#wkTot').textContent=money(days7.reduce((a,x)=>a+x.v,0));
-  $('#week').innerHTML=days7.map((x,i)=>`<div class="bc${i===6?' now':''}"><span class="v num">${x.v>=10000?NF.format(Math.round(x.v/1000)/10)+'萬':NF.format(Math.round(x.v))}</span><div class="t"><i style="height:${Math.max(3,x.v/mx*100)}%"></i></div><span class="d">${i===6?'今':WD[x.d.getDay()]}</span></div>`).join('');
+  $('#week').innerHTML=days7.map((x,i)=>`<div class="bc${i===6?' now':''}" data-day="${x.k}" role="button" tabindex="0" aria-label="${dayLbl(x.k)}，支出 ${esc(money(x.v))}，查看明細"><span class="v num">${x.v>=10000?NF.format(Math.round(x.v/1000)/10)+'萬':NF.format(Math.round(x.v))}</span><div class="t"><i style="height:${Math.max(3,x.v/mx*100)}%"></i></div><span class="d">${i===6?'今':WD[x.d.getDay()]}</span></div>`).join('');
   const rec=sorted(S.tx).slice(0,5);
   $('#recent').innerHTML=rec.length?rec.map(t=>rowHTML(t,(t,c)=>(t.rid?'固定 · ':t.note?c.n+' · ':'')+dayLbl(t.date))).join(''):'<div class="empty">還沒有紀錄。點右下角的 + 開始。</div>';
 }
@@ -559,7 +564,7 @@ function renderList(){
   if(!a.length){$('#list').innerHTML=`<div class="empty"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="11" cy="11" r="6.5"/><path d="M20 20l-4.2-4.2"/></svg><div>${q?'找不到「'+esc(q)+'」':'沒有紀錄'}</div></div>`;return}
   const g=new Map();a.forEach(t=>{if(!g.has(t.date))g.set(t.date,[]);g.get(t.date).push(t)});
   let h='';
-  for(const[d,arr]of g){const o=sum(arr.filter(t=>t.type==='out'));h+=`<div class="dh"><span>${dayLbl(d)}</span><span class="num">${o?'支出 '+esc(money(o)):''}</span></div><div class="card">${arr.map(t=>rowHTML(t,(t,c)=>t.rid?c.n+' · 固定':t.note?c.n:(t.type==='in'?'收入':'支出'))).join('')}</div>`}
+  for(const[d,arr]of g){const o=sum(arr.filter(t=>t.type==='out'));h+=`<div class="dh" data-d="${d}"><span>${dayLbl(d)}</span><span class="num">${o?'支出 '+esc(money(o)):''}</span></div><div class="card">${arr.map(t=>rowHTML(t,(t,c)=>t.rid?c.n+' · 固定':t.note?c.n:(t.type==='in'?'收入':'支出'))).join('')}</div>`}
   $('#list').innerHTML=h;
 }
 function renderStats(){
@@ -701,6 +706,18 @@ $('#sType').addEventListener('click',e=>{const b=e.target.closest('button');if(!
 $('#mPrev').onclick=()=>{sMonth=addM(sMonth,-1);renderStats()};
 $('#mNext').onclick=()=>{if(sMonth<ym(new Date())){sMonth=addM(sMonth,1);renderStats()}};
 $('#q').addEventListener('input',renderList);
+function jumpToDay(day){
+  if(!S.tx.some(t=>t.date===day)){toast(dayLbl(day)+' 沒有紀錄');return}
+  $('#q').value='';fType='all';$$('#fType button').forEach(x=>x.classList.toggle('on',x.dataset.f==='all'));
+  go('records');renderList();
+  const h=$(`#list .dh[data-d="${day}"]`);if(!h)return;
+  const navH=$('#records .nav').offsetHeight;
+  const top=h.getBoundingClientRect().top+scrollY-navH-6;
+  const smooth=!matchMedia('(prefers-reduced-motion: reduce)').matches;
+  requestAnimationFrame(()=>{window.scrollTo({top:Math.max(0,top),behavior:smooth?'smooth':'auto'});const c=h.nextElementSibling;if(c){c.classList.remove('hit');void c.offsetWidth;c.classList.add('hit')}});
+}
+$('#week').addEventListener('click',e=>{const b=e.target.closest('.bc[data-day]');if(b)jumpToDay(b.dataset.day)});
+$('#week').addEventListener('keydown',e=>{const b=e.target.closest('.bc[data-day]');if(b&&(e.key==='Enter'||e.key===' ')){e.preventDefault();jumpToDay(b.dataset.day)}});
 $('#back').onclick=()=>go(lastTab);
 $('#saveBtn').onclick=commit;$('#cancel').onclick=closeSheet;$('#scrim').onclick=()=>{if($('#bk').classList.contains('on'))closeBk();else if(!$('#alert').classList.contains('on'))closeSheet()};
 $('#rmBtn').onclick=()=>{const rule=E.isRule&&E.edit,id=rule?E.rid:E.id;closeSheet();rule?removeRule(id):remove(id)};
