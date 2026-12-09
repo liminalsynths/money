@@ -225,7 +225,7 @@ body:has(.alert.on) .toast{bottom:auto;top:calc(env(safe-area-inset-top,0px) + 1
 .okhud svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible;filter:drop-shadow(0 6px 14px rgba(20,210,90,.55)) drop-shadow(0 2px 3px rgba(0,0,0,.18))}
 .okhud .k{fill:none;stroke:#fff;stroke-width:6;stroke-linecap:round;stroke-linejoin:round}
 .okhud.on{visibility:visible;animation:okIn .45s cubic-bezier(.3,1.6,.5,1) forwards;animation-timing-function:linear(0,.045,.162,.323,.506,.688,.856,.996,1.105,1.179,1.221,1.234,1.224,1.197,1.159,1.116,1.074,1.034,1.001,.976,.958,.949,.945,.948,.954,.963,.973,.983,.992,.997,1)}
-.okhud.on.out{animation:okOut .3s cubic-bezier(.5,0,.75,.4) forwards}
+.okhud.on.out{animation:okOut .22s cubic-bezier(.5,0,.75,.4) forwards}
 @keyframes okIn{0%{opacity:0;transform:translateY(22px) scale(.3);filter:blur(3px)}25%{opacity:1;filter:blur(0)}100%{opacity:1;transform:none;filter:blur(0)}}
 @keyframes okOut{from{opacity:1;transform:none;filter:blur(0)}to{opacity:0;transform:translateY(10px) scale(.6);filter:blur(4px)}}
 @media(prefers-reduced-motion:reduce){.okhud.on{animation:none;opacity:1}.okhud.on.out{opacity:0}}
@@ -714,7 +714,7 @@ let tickRAF;function drawTick(){const h=$('#okHud'),k=h.querySelector('.k'),A=[2
     k.setAttribute('d',d);k.style.transform=dy?`translateY(${f(dy)}px)`:'';
     tickRAF=requestAnimationFrame(fr)};
   tickRAF=requestAnimationFrame(fr)}
-let ot;function okHud(msg,wait=0){const h=$('#okHud');$('#toast').classList.remove('on');clearTimeout(ot);h.classList.remove('on','out');$('#okTxt').textContent=msg;ot=setTimeout(()=>{void h.offsetWidth;h.classList.add('on');drawTick();ot=setTimeout(()=>{try{navigator.vibrate&&navigator.vibrate(12)}catch(e){}ot=setTimeout(()=>{h.classList.add('out');ot=setTimeout(()=>h.classList.remove('on','out'),300)},950)},500)},wait)}
+let ot;function okHud(msg,wait=0){const h=$('#okHud');$('#toast').classList.remove('on');clearTimeout(ot);h.classList.remove('on','out');$('#okTxt').textContent=msg;ot=setTimeout(()=>{void h.offsetWidth;h.classList.add('on');drawTick();ot=setTimeout(()=>{try{navigator.vibrate&&navigator.vibrate(12)}catch(e){}ot=setTimeout(()=>{h.classList.add('out');ot=setTimeout(()=>h.classList.remove('on','out'),220)},450)},500)},wait)}
 function toast(msg,canUndo){clearTimeout(ot);$('#okHud').classList.remove('on','out');$('#tMsg').textContent=msg;$('#tBtn').hidden=!canUndo;$('#toast').classList.add('on');clearTimeout(tt);tt=setTimeout(()=>{$('#toast').classList.remove('on');undo=null},canUndo?5000:2200)}
 
 /* ---------- events ---------- */
