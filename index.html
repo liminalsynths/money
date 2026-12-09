@@ -221,21 +221,21 @@ body.carded .dock{opacity:0;transform:translateY(24px);pointer-events:none}
 body:has(.alert.on) .toast{bottom:auto;top:calc(env(safe-area-inset-top,0px) + 12px)}
 .toast button{color:var(--blue);font-weight:600;min-height:44px;padding:0 12px}
 @media(max-height:740px){.disp .num{font-size:44px}.cats .ic{width:36px;height:36px}.cats .ic svg{width:19px;height:19px}.sh{min-height:56px}.fl,.bf{height:42px;min-height:42px}.keys{gap:6px;padding-top:10px}}
-.okhud{position:fixed;left:50%;bottom:calc(96px + env(safe-area-inset-bottom,0px));z-index:60;width:128px;height:128px;margin-left:-64px;border-radius:36px;background:#000;box-shadow:0 0 0 .5px rgba(255,255,255,.12),0 18px 50px rgba(0,0,0,.35);display:grid;place-items:center;pointer-events:none;visibility:hidden;opacity:0;transform-origin:50% 100%}
-.okhud svg{width:64px;height:64px;overflow:visible}
-.okhud .c,.okhud .k{fill:none;stroke:#9ff28f;stroke-width:4.5;stroke-linecap:round;stroke-linejoin:round}
-.okhud .c{stroke-dasharray:208;stroke-dashoffset:208;transform:rotate(-90deg);transform-origin:center;transform-box:fill-box}
-.okhud .k{stroke-dasharray:42;stroke-dashoffset:42}
-.okhud.on{visibility:visible;animation:okIn .55s cubic-bezier(.34,1.4,.5,1) forwards}
-.okhud.on .c{animation:okDraw .42s .14s cubic-bezier(.65,0,.35,1) forwards}
-.okhud.on .k{animation:okDraw .26s .5s cubic-bezier(.65,0,.35,1) forwards}
-.okhud.on svg{animation:okBump .32s .74s cubic-bezier(.3,1.6,.5,1)}
-.okhud.on.out{animation:okOut .3s cubic-bezier(.4,0,1,1) forwards}
-@keyframes okIn{0%{opacity:0;transform:translateY(48px) scale(.6)}40%{opacity:1}100%{opacity:1;transform:none}}
+.okhud{position:fixed;left:50%;bottom:calc(104px + env(safe-area-inset-bottom,0px));z-index:60;width:76px;height:76px;margin-left:-38px;pointer-events:none;visibility:hidden;opacity:0}
+.okhud svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible;filter:drop-shadow(0 6px 14px rgba(20,210,90,.55)) drop-shadow(0 2px 3px rgba(0,0,0,.18))}
+.okhud .k{fill:none;stroke:#fff;stroke-width:5.5;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:44;stroke-dashoffset:44}
+.okhud .okr{position:absolute;inset:0;border-radius:50%;border:2.5px solid #1fdc5f;opacity:0}
+.okhud.on{visibility:visible;animation:okIn .7s cubic-bezier(.34,1.3,.5,1) forwards;animation-timing-function:linear(0,.037,.131,.258,.399,.539,.67,.784,.879,.954,1.009,1.047,1.07,1.081,1.083,1.079,1.07,1.059,1.047,1.036,1.025,1.016,1.008,1.003,.998,.996,.994,.993,.993,.994,.994,.995,.996,.997,.998,.999,1)}
+.okhud.on .k{animation:okDraw .3s .2s cubic-bezier(.45,0,.2,1) forwards}
+.okhud.on svg{animation:okBump .5s .5s cubic-bezier(.25,.9,.35,1)}
+.okhud.on .okr{animation:okRing .65s .52s cubic-bezier(.2,.7,.3,1)}
+.okhud.on.out{animation:okOut .3s cubic-bezier(.5,0,.75,.4) forwards}
+@keyframes okIn{0%{opacity:0;transform:translateY(34px) scale(.45);filter:blur(8px)}100%{opacity:1;transform:none;filter:blur(0)}}
 @keyframes okDraw{to{stroke-dashoffset:0}}
-@keyframes okBump{40%{transform:scale(1.08)}100%{transform:none}}
-@keyframes okOut{from{opacity:1;transform:none}to{opacity:0;transform:translateY(16px) scale(.86)}}
-@media(prefers-reduced-motion:reduce){.okhud.on,.okhud.on.out{animation:none;opacity:1;transform:none}.okhud.on.out{opacity:0}.okhud.on .c,.okhud.on .k{animation:none;stroke-dashoffset:0}.okhud.on svg{animation:none}}
+@keyframes okBump{0%{transform:none}30%{transform:scale(1.1)}100%{transform:none}}
+@keyframes okRing{0%{opacity:.7;transform:scale(1)}100%{opacity:0;transform:scale(1.75)}}
+@keyframes okOut{from{opacity:1;transform:none;filter:blur(0)}to{opacity:0;transform:translateY(10px) scale(.6);filter:blur(4px)}}
+@media(prefers-reduced-motion:reduce){.okhud.on{animation:none;opacity:1}.okhud.on.out{opacity:0}.okhud.on .k{animation:none;stroke-dashoffset:0}.okhud.on svg,.okhud.on .okr{animation:none}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 </head>
@@ -345,7 +345,7 @@ body:has(.alert.on) .toast{bottom:auto;top:calc(env(safe-area-inset-top,0px) + 1
 
 <div class="alert" id="alert"><div class="card"><p>確定要清除全部紀錄和固定項目？此動作無法復原。</p><button id="okClr">清除全部</button></div><button id="noClr" style="font-weight:600">取消</button></div>
 <div class="alert" id="bk" role="dialog" aria-modal="true" aria-labelledby="bkTitle"><div class="card"><p id="bkTitle">貼上備份文字</p><textarea id="bkText" spellcheck="false" autocomplete="off" aria-labelledby="bkTitle"></textarea><div class="bkrow" id="bkRow"><label class="filebtn">或選擇備份檔<input type="file" id="bkFile" accept=".json,.txt,application/json,text/plain" hidden></label><span id="bkInfo"></span></div><button id="bkGo" disabled>取代目前資料並還原</button></div><button id="bkNo">取消</button></div>
-<div class="okhud" id="okHud" role="status" aria-live="polite"><svg viewBox="0 0 72 72" aria-hidden="true"><circle class="c" cx="36" cy="36" r="33"/><path class="k" d="M23.5 37.5l8.5 8.5 16.5-19"/></svg><span id="okTxt" style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)"></span></div>
+<div class="okhud" id="okHud" role="status" aria-live="polite"><span class="okr"></span><svg viewBox="0 0 76 76" aria-hidden="true"><defs><linearGradient id="okG" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#4df58a"/><stop offset="1" stop-color="#0fd255"/></linearGradient></defs><circle cx="38" cy="38" r="38" fill="url(#okG)"/><circle cx="38" cy="38" r="37.5" fill="none" stroke="rgba(255,255,255,.35)" stroke-width="1"/><path class="k" d="M24.5 39.5l9 9 18.5-21"/></svg><span id="okTxt" style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)"></span></div>
 <div class="toast" id="toast" role="status"><span id="tMsg"></span><button id="tBtn" hidden>復原</button></div>
 
 <script>
@@ -699,7 +699,7 @@ function removeRule(id){
   save([],false,true);render();undo={rule:r};toast('已刪除項目，過去的帳保留',true);
 }
 let tt=0;
-let ot;function okHud(msg,wait=0){const h=$('#okHud');$('#toast').classList.remove('on');clearTimeout(ot);h.classList.remove('on','out');$('#okTxt').textContent=msg;ot=setTimeout(()=>{void h.offsetWidth;h.classList.add('on');ot=setTimeout(()=>{try{navigator.vibrate&&navigator.vibrate(12)}catch(e){}ot=setTimeout(()=>{h.classList.add('out');ot=setTimeout(()=>h.classList.remove('on','out'),300)},900)},760)},wait)}
+let ot;function okHud(msg,wait=0){const h=$('#okHud');$('#toast').classList.remove('on');clearTimeout(ot);h.classList.remove('on','out');$('#okTxt').textContent=msg;ot=setTimeout(()=>{void h.offsetWidth;h.classList.add('on');ot=setTimeout(()=>{try{navigator.vibrate&&navigator.vibrate(12)}catch(e){}ot=setTimeout(()=>{h.classList.add('out');ot=setTimeout(()=>h.classList.remove('on','out'),300)},950)},500)},wait)}
 function toast(msg,canUndo){clearTimeout(ot);$('#okHud').classList.remove('on','out');$('#tMsg').textContent=msg;$('#tBtn').hidden=!canUndo;$('#toast').classList.add('on');clearTimeout(tt);tt=setTimeout(()=>{$('#toast').classList.remove('on');undo=null},canUndo?5000:2200)}
 
 /* ---------- events ---------- */
