@@ -75,9 +75,9 @@ h1 small{display:block;font-size:15px;font-weight:400;color:var(--ink2);letter-s
 .sw:active{background:var(--card2)}
 .sw b{display:block;font-weight:400;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .sw small{display:block;font-size:13px;color:var(--ink2)}
-.del{position:absolute;inset:0 0 0 auto;width:88px;display:grid;place-items:center;visibility:hidden}
-.del span{width:50px;height:50px;border-radius:50%;background:var(--red);color:#fff;display:grid;place-items:center}
-.del svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.del{position:absolute;inset:0;display:flex;justify-content:flex-end;align-items:stretch;background:var(--red);color:#fff;visibility:hidden}
+.del span{width:88px;display:grid;place-items:center}
+.del svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 .row.open .del,.row.drag .del{visibility:visible}
 .ic{width:34px;height:34px;border-radius:9px;display:grid;place-items:center;color:#fff;flex:none}
 .ic svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
@@ -224,9 +224,9 @@ body:has(.alert.on) .toast{bottom:auto;top:calc(env(safe-area-inset-top,0px) + 1
 .okhud{position:fixed;left:50%;bottom:calc(104px + env(safe-area-inset-bottom,0px));z-index:60;width:76px;height:76px;margin-left:-38px;pointer-events:none;visibility:hidden;opacity:0}
 .okhud svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible;filter:drop-shadow(0 6px 14px rgba(20,210,90,.55)) drop-shadow(0 2px 3px rgba(0,0,0,.18))}
 .okhud .k{fill:none;stroke:#fff;stroke-width:6;stroke-linecap:round;stroke-linejoin:round}
-.okhud.on{visibility:visible;animation:okIn .7s cubic-bezier(.34,1.3,.5,1) forwards;animation-timing-function:linear(0,.037,.131,.258,.399,.539,.67,.784,.879,.954,1.009,1.047,1.07,1.081,1.083,1.079,1.07,1.059,1.047,1.036,1.025,1.016,1.008,1.003,.998,.996,.994,.993,.993,.994,.994,.995,.996,.997,.998,.999,1)}
+.okhud.on{visibility:visible;animation:okIn .45s cubic-bezier(.3,1.6,.5,1) forwards;animation-timing-function:linear(0,.045,.162,.323,.506,.688,.856,.996,1.105,1.179,1.221,1.234,1.224,1.197,1.159,1.116,1.074,1.034,1.001,.976,.958,.949,.945,.948,.954,.963,.973,.983,.992,.997,1)}
 .okhud.on.out{animation:okOut .3s cubic-bezier(.5,0,.75,.4) forwards}
-@keyframes okIn{0%{opacity:0;transform:translateY(34px) scale(.45);filter:blur(8px)}100%{opacity:1;transform:none;filter:blur(0)}}
+@keyframes okIn{0%{opacity:0;transform:translateY(22px) scale(.3);filter:blur(3px)}25%{opacity:1;filter:blur(0)}100%{opacity:1;transform:none;filter:blur(0)}}
 @keyframes okOut{from{opacity:1;transform:none;filter:blur(0)}to{opacity:0;transform:translateY(10px) scale(.6);filter:blur(4px)}}
 @media(prefers-reduced-motion:reduce){.okhud.on{animation:none;opacity:1}.okhud.on.out{opacity:0}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
@@ -698,7 +698,7 @@ let tickRAF;function drawTick(){const h=$('#okHud'),k=h.querySelector('.k'),A=[2
   cancelAnimationFrame(tickRAF);k.style.transform='';
   if(matchMedia('(prefers-reduced-motion: reduce)').matches){k.setAttribute('d',FIN);return}
   k.setAttribute('d','');
-  const DL=190,P1=110,END=900;
+  const DL=130,P1=75,END=800;
   /* 彈簧：ζ 阻尼比、T 週期（秒） */
   const spr=(z,T,t)=>{const w=2*Math.PI/T,wd=w*Math.sqrt(1-z*z);return 1-Math.exp(-z*w*t)*(Math.cos(wd*t)+z*w/wd*Math.sin(wd*t))};
   const kick=(z,T,t)=>{const w=2*Math.PI/T,wd=w*Math.sqrt(1-z*z);return Math.exp(-z*w*t)*Math.sin(wd*t)};
@@ -707,7 +707,7 @@ let tickRAF;function drawTick(){const h=$('#okHud'),k=h.querySelector('.k'),A=[2
     if(t>END){k.setAttribute('d',FIN);k.style.transform='';return}
     let len,dy=0;
     if(t<P1)len=l1*(t/P1)**2;
-    else{const s=(t-P1)/1000;len=l1+l2*spr(.55,.36,s);dy=4.2*kick(.38,.3,s)}
+    else{const s=(t-P1)/1000;len=l1+l2*spr(.5,.26,s);dy=4*kick(.36,.24,s)}
     let d='M'+A[0]+' '+A[1];
     if(len<=l1)d+='L'+f(A[0]+u1[0]*len)+' '+f(A[1]+u1[1]*len);
     else d+='L'+V[0]+' '+V[1]+'L'+f(V[0]+u2[0]*(len-l1))+' '+f(V[1]+u2[1]*(len-l1));
@@ -840,6 +840,7 @@ document.addEventListener('keydown',e=>{
 let sx=0,sy=0,row=null,base0=0,dragging=false,swiped=false;
 const closeRow=r=>{r.classList.remove('open');r.querySelector('.sw').style.transform=''};
 document.addEventListener('pointerdown',e=>{
+  if(e.target.closest('.del'))return;
   const sw=e.target.closest('.sw');$$('.row.open').forEach(r=>{if(!sw||r!==sw.parentNode)closeRow(r)});
   if(!sw||sw.classList.contains('nosw'))return;row=sw.parentNode;sx=e.clientX;sy=e.clientY;base0=row.classList.contains('open')?-88:0;dragging=false;
 });
