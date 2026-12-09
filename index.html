@@ -221,6 +221,21 @@ body.carded .dock{opacity:0;transform:translateY(24px);pointer-events:none}
 body:has(.alert.on) .toast{bottom:auto;top:calc(env(safe-area-inset-top,0px) + 12px)}
 .toast button{color:var(--blue);font-weight:600;min-height:44px;padding:0 12px}
 @media(max-height:740px){.disp .num{font-size:44px}.cats .ic{width:36px;height:36px}.cats .ic svg{width:19px;height:19px}.sh{min-height:56px}.fl,.bf{height:42px;min-height:42px}.keys{gap:6px;padding-top:10px}}
+.okhud{position:fixed;left:50%;bottom:calc(92px + env(safe-area-inset-bottom));z-index:41;width:76px;height:76px;margin-left:-38px;pointer-events:none;visibility:hidden}
+.okhud.on{visibility:visible}
+.okhud .okr{position:absolute;inset:0;border-radius:50%;border:3px solid #34c759;opacity:0}
+.okhud svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible;filter:drop-shadow(0 8px 20px rgba(52,199,89,.45))}
+.okhud .c{fill:#34c759;transform-origin:center;transform-box:fill-box;transform:scale(0)}
+.okhud .k{fill:none;stroke:#fff;stroke-width:5;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:36;stroke-dashoffset:36}
+.okhud.on .c{animation:okPop .5s cubic-bezier(.34,1.56,.64,1) forwards}
+.okhud.on .k{animation:okDraw .32s .22s cubic-bezier(.65,0,.35,1) forwards}
+.okhud.on .okr{animation:okRing .7s .18s ease-out forwards}
+.okhud.on.out{animation:okOut .3s ease-in forwards}
+@keyframes okPop{0%{transform:scale(0)}100%{transform:scale(1)}}
+@keyframes okDraw{to{stroke-dashoffset:0}}
+@keyframes okRing{0%{opacity:.55;transform:scale(.9)}100%{opacity:0;transform:scale(1.6)}}
+@keyframes okOut{to{opacity:0;transform:scale(.8) translateY(8px)}}
+@media(prefers-reduced-motion:reduce){.okhud.on .c{animation:none;transform:none}.okhud.on .k{animation:none;stroke-dashoffset:0}.okhud.on .okr{animation:none}.okhud.on.out{animation:okOut .2s forwards}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 </head>
@@ -330,6 +345,7 @@ body:has(.alert.on) .toast{bottom:auto;top:calc(env(safe-area-inset-top,0px) + 1
 
 <div class="alert" id="alert"><div class="card"><p>確定要清除全部紀錄和固定項目？此動作無法復原。</p><button id="okClr">清除全部</button></div><button id="noClr" style="font-weight:600">取消</button></div>
 <div class="alert" id="bk" role="dialog" aria-modal="true" aria-labelledby="bkTitle"><div class="card"><p id="bkTitle">貼上備份文字</p><textarea id="bkText" spellcheck="false" autocomplete="off" aria-labelledby="bkTitle"></textarea><div class="bkrow" id="bkRow"><label class="filebtn">或選擇備份檔<input type="file" id="bkFile" accept=".json,.txt,application/json,text/plain" hidden></label><span id="bkInfo"></span></div><button id="bkGo" disabled>取代目前資料並還原</button></div><button id="bkNo">取消</button></div>
+<div class="okhud" id="okHud" role="status" aria-live="polite"><div class="okr"></div><svg viewBox="0 0 52 52" aria-hidden="true"><circle class="c" cx="26" cy="26" r="26"/><path class="k" d="M15.5 27l7 7L37 19.5"/></svg><span id="okTxt" style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)"></span></div>
 <div class="toast" id="toast" role="status"><span id="tMsg"></span><button id="tBtn" hidden>復原</button></div>
 
 <script>
@@ -667,7 +683,7 @@ function commit(){
   const edit=E.edit,months=new Set([date.slice(0,7)]);
   if(edit){const i=S.tx.findIndex(t=>t.id===E.id);if(i>-1){months.add(S.tx[i].date.slice(0,7));S.tx[i]={...S.tx[i],type:E.type,cat:E.cat,amt:v,note,date}}}
   else S.tx.push({id:uid(),type:E.type,cat:E.cat,amt:v,note,date,ts:Date.now()});
-  save([...months],firstReal);closeSheet();render();toast(edit?'已更新':'已記下');
+  save([...months],firstReal);closeSheet();render();okHud(edit?'已更新':'已記下');
 }
 let undo=null;
 function remove(id){
@@ -683,7 +699,8 @@ function removeRule(id){
   save([],false,true);render();undo={rule:r};toast('已刪除項目，過去的帳保留',true);
 }
 let tt=0;
-function toast(msg,canUndo){$('#tMsg').textContent=msg;$('#tBtn').hidden=!canUndo;$('#toast').classList.add('on');clearTimeout(tt);tt=setTimeout(()=>{$('#toast').classList.remove('on');undo=null},canUndo?5000:2200)}
+let ot;function okHud(msg){const h=$('#okHud');$('#toast').classList.remove('on');clearTimeout(ot);h.classList.remove('on','out');void h.offsetWidth;$('#okTxt').textContent=msg;h.classList.add('on');try{navigator.vibrate&&navigator.vibrate(12)}catch(e){}ot=setTimeout(()=>{h.classList.add('out');ot=setTimeout(()=>h.classList.remove('on','out'),300)},1250)}
+function toast(msg,canUndo){$('#okHud').classList.remove('on','out');$('#tMsg').textContent=msg;$('#tBtn').hidden=!canUndo;$('#toast').classList.add('on');clearTimeout(tt);tt=setTimeout(()=>{$('#toast').classList.remove('on');undo=null},canUndo?5000:2200)}
 
 /* ---------- events ---------- */
 $('#keys').innerHTML=['1','2','3','4','5','6','7','8','9','.','0','del'].map(k=>`<button data-k="${k}" aria-label="${k==='del'?'刪除一位':k}">${k==='del'?'<svg viewBox="0 0 24 24"><path d="M9.2 5.5H19a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H9.2a1.5 1.5 0 0 1-1.1-.5L3.4 12.6a1 1 0 0 1 0-1.2l4.7-5.4a1.5 1.5 0 0 1 1.1-.5zM11.6 9.4l5.2 5.2M16.8 9.4l-5.2 5.2"/></svg>':k}</button>`).join('');
