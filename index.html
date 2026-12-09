@@ -221,19 +221,21 @@ body.carded .dock{opacity:0;transform:translateY(24px);pointer-events:none}
 body:has(.alert.on) .toast{bottom:auto;top:calc(env(safe-area-inset-top,0px) + 12px)}
 .toast button{color:var(--blue);font-weight:600;min-height:44px;padding:0 12px}
 @media(max-height:740px){.disp .num{font-size:44px}.cats .ic{width:36px;height:36px}.cats .ic svg{width:19px;height:19px}.sh{min-height:56px}.fl,.bf{height:42px;min-height:42px}.keys{gap:6px;padding-top:10px}}
-.okhud{position:fixed;left:50%;top:max(10px,calc(env(safe-area-inset-top,0px) - 48px));z-index:60;width:146px;height:146px;margin-left:-73px;border-radius:40px;background:#000;box-shadow:0 0 0 .5px rgba(255,255,255,.12),0 18px 50px rgba(0,0,0,.35);display:grid;place-items:center;pointer-events:none;visibility:hidden;transform-origin:50% 0;opacity:0}
-.okhud svg{width:72px;height:72px;overflow:visible}
+.okhud{position:fixed;left:50%;bottom:calc(96px + env(safe-area-inset-bottom,0px));z-index:60;width:128px;height:128px;margin-left:-64px;border-radius:36px;background:#000;box-shadow:0 0 0 .5px rgba(255,255,255,.12),0 18px 50px rgba(0,0,0,.35);display:grid;place-items:center;pointer-events:none;visibility:hidden;opacity:0;transform-origin:50% 100%}
+.okhud svg{width:64px;height:64px;overflow:visible}
 .okhud .c,.okhud .k{fill:none;stroke:#9ff28f;stroke-width:4.5;stroke-linecap:round;stroke-linejoin:round}
 .okhud .c{stroke-dasharray:208;stroke-dashoffset:208;transform:rotate(-90deg);transform-origin:center;transform-box:fill-box}
 .okhud .k{stroke-dasharray:42;stroke-dashoffset:42}
-.okhud.on{visibility:visible;animation:okIn .5s cubic-bezier(.3,1.35,.5,1) forwards}
-.okhud.on .c{animation:okDraw .45s .15s cubic-bezier(.65,0,.35,1) forwards}
-.okhud.on .k{animation:okDraw .3s .5s cubic-bezier(.65,0,.35,1) forwards}
-.okhud.on.out{animation:okOut .32s cubic-bezier(.5,0,.75,0) forwards}
-@keyframes okIn{0%{opacity:0;transform:scale(.35,.2)}35%{opacity:1}100%{opacity:1;transform:none}}
+.okhud.on{visibility:visible;animation:okIn .55s cubic-bezier(.34,1.4,.5,1) forwards}
+.okhud.on .c{animation:okDraw .42s .14s cubic-bezier(.65,0,.35,1) forwards}
+.okhud.on .k{animation:okDraw .26s .5s cubic-bezier(.65,0,.35,1) forwards}
+.okhud.on svg{animation:okBump .32s .74s cubic-bezier(.3,1.6,.5,1)}
+.okhud.on.out{animation:okOut .3s cubic-bezier(.4,0,1,1) forwards}
+@keyframes okIn{0%{opacity:0;transform:translateY(48px) scale(.6)}40%{opacity:1}100%{opacity:1;transform:none}}
 @keyframes okDraw{to{stroke-dashoffset:0}}
-@keyframes okOut{from{opacity:1;transform:none}to{opacity:0;transform:scale(.35,.2)}}
-@media(prefers-reduced-motion:reduce){.okhud.on,.okhud.on.out{animation:none;opacity:1;transform:none}.okhud.on .c,.okhud.on .k{animation:none;stroke-dashoffset:0}}
+@keyframes okBump{40%{transform:scale(1.08)}100%{transform:none}}
+@keyframes okOut{from{opacity:1;transform:none}to{opacity:0;transform:translateY(16px) scale(.86)}}
+@media(prefers-reduced-motion:reduce){.okhud.on,.okhud.on.out{animation:none;opacity:1;transform:none}.okhud.on.out{opacity:0}.okhud.on .c,.okhud.on .k{animation:none;stroke-dashoffset:0}.okhud.on svg{animation:none}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 </head>
@@ -681,7 +683,7 @@ function commit(){
   const edit=E.edit,months=new Set([date.slice(0,7)]);
   if(edit){const i=S.tx.findIndex(t=>t.id===E.id);if(i>-1){months.add(S.tx[i].date.slice(0,7));S.tx[i]={...S.tx[i],type:E.type,cat:E.cat,amt:v,note,date}}}
   else S.tx.push({id:uid(),type:E.type,cat:E.cat,amt:v,note,date,ts:Date.now()});
-  save([...months],firstReal);closeSheet();render();okHud(edit?'已更新':'已記下');
+  save([...months],firstReal);closeSheet();render();okHud(edit?'已更新':'已記下',matchMedia('(prefers-reduced-motion: reduce)').matches?0:260);
 }
 let undo=null;
 function remove(id){
@@ -697,8 +699,8 @@ function removeRule(id){
   save([],false,true);render();undo={rule:r};toast('已刪除項目，過去的帳保留',true);
 }
 let tt=0;
-let ot;function okHud(msg){const h=$('#okHud');$('#toast').classList.remove('on');clearTimeout(ot);h.classList.remove('on','out');void h.offsetWidth;$('#okTxt').textContent=msg;h.classList.add('on');try{navigator.vibrate&&navigator.vibrate(12)}catch(e){}ot=setTimeout(()=>{h.classList.add('out');ot=setTimeout(()=>h.classList.remove('on','out'),330)},1500)}
-function toast(msg,canUndo){$('#okHud').classList.remove('on','out');$('#tMsg').textContent=msg;$('#tBtn').hidden=!canUndo;$('#toast').classList.add('on');clearTimeout(tt);tt=setTimeout(()=>{$('#toast').classList.remove('on');undo=null},canUndo?5000:2200)}
+let ot;function okHud(msg,wait=0){const h=$('#okHud');$('#toast').classList.remove('on');clearTimeout(ot);h.classList.remove('on','out');$('#okTxt').textContent=msg;ot=setTimeout(()=>{void h.offsetWidth;h.classList.add('on');ot=setTimeout(()=>{try{navigator.vibrate&&navigator.vibrate(12)}catch(e){}ot=setTimeout(()=>{h.classList.add('out');ot=setTimeout(()=>h.classList.remove('on','out'),300)},900)},760)},wait)}
+function toast(msg,canUndo){clearTimeout(ot);$('#okHud').classList.remove('on','out');$('#tMsg').textContent=msg;$('#tBtn').hidden=!canUndo;$('#toast').classList.add('on');clearTimeout(tt);tt=setTimeout(()=>{$('#toast').classList.remove('on');undo=null},canUndo?5000:2200)}
 
 /* ---------- events ---------- */
 $('#keys').innerHTML=['1','2','3','4','5','6','7','8','9','.','0','del'].map(k=>`<button data-k="${k}" aria-label="${k==='del'?'刪除一位':k}">${k==='del'?'<svg viewBox="0 0 24 24"><path d="M9.2 5.5H19a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H9.2a1.5 1.5 0 0 1-1.1-.5L3.4 12.6a1 1 0 0 1 0-1.2l4.7-5.4a1.5 1.5 0 0 1 1.1-.5zM11.6 9.4l5.2 5.2M16.8 9.4l-5.2 5.2"/></svg>':k}</button>`).join('');
